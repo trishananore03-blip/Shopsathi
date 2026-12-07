@@ -10,7 +10,7 @@ from backend.database import engine, Base, SessionLocal
 from backend.models.product import Product
 from backend.models.customer import Customer
 from backend.models.udhaar import Udhaar, UdhaarPayment
-
+from backend.models.sale import Sale, SaleItem
 
 app = FastAPI(title="ShopSathi API")
 
@@ -90,6 +90,39 @@ class UdhaarPaymentResponse(BaseModel):
     udhaar_id: int
     amount: float
     paid_at: datetime | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+# ---------------- SALES SCHEMAS ----------------
+
+class SaleItemCreate(BaseModel):
+    product_id: int
+    quantity: int = Field(gt=0)
+
+
+class SaleCreate(BaseModel):
+    customer_id: int | None = None
+    payment_method: str = "Cash"
+    items: list[SaleItemCreate] = Field(min_length=1)
+
+
+class SaleItemResponse(BaseModel):
+    id: int
+    sale_id: int
+    product_id: int
+    quantity: int
+    unit_price: float
+    subtotal: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SaleResponse(BaseModel):
+    id: int
+    customer_id: int | None
+    total_amount: float
+    payment_method: str
+    created_at: datetime | None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -420,3 +453,143 @@ def get_udhaar_balance(
         "total_paid": total_paid,
         "remaining_balance": remaining_balance
     }
+
+# =================================================
+#                  SALES APIs
+# =================================================
+
+# 1. Create Sale / Generate Bill
+@app.post("/api/sales", response_model=SaleResponse)
+def create_sale(
+    sale: SaleCreate,
+    db: Session = Depends(get_db)
+):
+    try:
+        # Check whether customer exists, if provided
+        if sale.customer_id is not None:
+            customer = db.query(Customer).filter(
+                Customer.id == sale.customer_id
+            ).first()
+
+            if customer is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Customer not found"
+                )
+
+        # Validate payment method
+        allowed_methods = ["Cash", "UPI", "Card", "Credit"]
+
+        if sale.payment_method not in allowed_methods:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid payment method"
+            )
+
+        # Combine quantities if the same product appears more than once
+        product_quantities = {}
+
+        for item in sale.items:
+            product_quantities[item.product_id] = (
+                product_quantities.get(item.product_id, 0)
+                + item.quantity
+            )
+
+        # Check product availability and calculate bill
+        total_amount = 0
+        sale_items_data = []
+
+        for product_id, quantity in product_quantities.items():
+
+            product = db.query(Product).filter(
+                Product.id == product_id
+            ).first()
+
+            if product is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Product ID {product_id} not found"
+                )
+
+            if product.quantity < quantity:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Insufficient stock for {product.name}. Available: {product.quantity}"
+                )
+
+            subtotal = product.price * quantity
+            total_amount += subtotal
+
+            sale_items_data.append({
+                "product": product,
+                "quantity": quantity,
+                "unit_price": product.price,
+                "subtotal": subtotal
+            })
+
+        # Create main sale record
+        new_sale = Sale(
+            customer_id=sale.customer_id,
+            total_amount=total_amount,
+            payment_method=sale.payment_method
+        )
+
+        db.add(new_sale)
+        db.flush()
+
+        # Save individual products and reduce inventory
+        for item_data in sale_items_data:
+
+            new_sale_item = SaleItem(
+                sale_id=new_sale.id,
+                product_id=item_data["product"].id,
+                quantity=item_data["quantity"],
+                unit_price=item_data["unit_price"],
+                subtotal=item_data["subtotal"]
+            )
+
+            db.add(new_sale_item)
+
+            item_data["product"].quantity -= item_data["quantity"]
+
+        # Save everything together
+        db.commit()
+        db.refresh(new_sale)
+
+        return new_sale
+
+    except Exception:
+        db.rollback()
+        raise
+
+
+# 2. Get All Sales
+@app.get("/api/sales", response_model=list[SaleResponse])
+def get_all_sales(db: Session = Depends(get_db)):
+    return db.query(Sale).order_by(
+        Sale.id.desc()
+    ).all()
+
+
+# 3. Get Sale Items / Bill Details
+@app.get(
+    "/api/sales/{sale_id}/items",
+    response_model=list[SaleItemResponse]
+)
+def get_sale_items(
+    sale_id: int,
+    db: Session = Depends(get_db)
+):
+    existing_sale = db.query(Sale).filter(
+        Sale.id == sale_id
+    ).first()
+
+    if existing_sale is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Sale not found"
+        )
+
+    return db.query(SaleItem).filter(
+        SaleItem.sale_id == sale_id
+    ).all()
