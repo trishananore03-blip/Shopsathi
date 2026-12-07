@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from backend.database import engine, Base, SessionLocal
 from backend.models.product import Product
+from backend.models.customer import Customer
 
 app = FastAPI(title="ShopSathi API")
 
@@ -21,7 +22,7 @@ def get_db():
         db.close()
 
 
-# Product input validation
+# Product schemas
 class ProductCreate(BaseModel):
     name: str
     category: str | None = None
@@ -29,13 +30,28 @@ class ProductCreate(BaseModel):
     quantity: int = Field(ge=0)
 
 
-# Product response
 class ProductResponse(BaseModel):
     id: int
     name: str
     category: str | None
     price: float
     quantity: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# Customer schemas
+class CustomerCreate(BaseModel):
+    name: str
+    phone: str
+    address: str | None = None
+
+
+class CustomerResponse(BaseModel):
+    id: int
+    name: str
+    phone: str
+    address: str | None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -55,17 +71,10 @@ def health_check():
 # Add Product API
 @app.post("/api/products", response_model=ProductResponse)
 def add_product(product: ProductCreate, db: Session = Depends(get_db)):
-    new_product = Product(
-        name=product.name,
-        category=product.category,
-        price=product.price,
-        quantity=product.quantity
-    )
-
+    new_product = Product(**product.model_dump())
     db.add(new_product)
     db.commit()
     db.refresh(new_product)
-
     return new_product
 
 
@@ -73,6 +82,12 @@ def add_product(product: ProductCreate, db: Session = Depends(get_db)):
 @app.get("/api/products", response_model=list[ProductResponse])
 def get_products(db: Session = Depends(get_db)):
     return db.query(Product).all()
+
+
+# Low Stock API
+@app.get("/api/products/low-stock", response_model=list[ProductResponse])
+def get_low_stock_products(db: Session = Depends(get_db)):
+    return db.query(Product).filter(Product.quantity <= 10).all()
 
 
 # Update Product API
@@ -87,50 +102,97 @@ def update_product(
     ).first()
 
     if existing_product is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Product not found"
-        )
+        raise HTTPException(status_code=404, detail="Product not found")
 
-    existing_product.name = product.name
-    existing_product.category = product.category
-    existing_product.price = product.price
-    existing_product.quantity = product.quantity
+    for key, value in product.model_dump().items():
+        setattr(existing_product, key, value)
 
     db.commit()
     db.refresh(existing_product)
-
     return existing_product
+
 
 # Delete Product API
 @app.delete("/api/products/{product_id}")
-def delete_product(
-    product_id: int,
-    db: Session = Depends(get_db)
-):
+def delete_product(product_id: int, db: Session = Depends(get_db)):
     existing_product = db.query(Product).filter(
         Product.id == product_id
     ).first()
 
     if existing_product is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Product not found"
-        )
+        raise HTTPException(status_code=404, detail="Product not found")
 
     db.delete(existing_product)
     db.commit()
+    return {"message": "Product deleted successfully"}
 
-    return {
-        "message": "Product deleted successfully"
-    }
 
-# Low Stock Alert API
-@app.get("/api/products/low-stock", response_model=list[ProductResponse])
-def get_low_stock_products(db: Session = Depends(get_db)):
+# Add Customer API
+@app.post("/api/customers", response_model=CustomerResponse)
+def add_customer(customer: CustomerCreate, db: Session = Depends(get_db)):
+    existing_customer = db.query(Customer).filter(
+        Customer.phone == customer.phone
+    ).first()
 
-    low_stock_products = db.query(Product).filter(
-        Product.quantity <= 10
-    ).all()
+    if existing_customer:
+        raise HTTPException(status_code=400, detail="Phone number already exists")
 
-    return low_stock_products
+    new_customer = Customer(**customer.model_dump())
+    db.add(new_customer)
+    db.commit()
+    db.refresh(new_customer)
+    return new_customer
+
+
+# Get All Customers API
+@app.get("/api/customers", response_model=list[CustomerResponse])
+def get_customers(db: Session = Depends(get_db)):
+    return db.query(Customer).all()
+# Update Customer API
+@app.put("/api/customers/{customer_id}", response_model=CustomerResponse)
+def update_customer(
+    customer_id: int,
+    customer: CustomerCreate,
+    db: Session = Depends(get_db)
+):
+    existing_customer = db.query(Customer).filter(
+        Customer.id == customer_id
+    ).first()
+
+    if existing_customer is None:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    # Check whether another customer uses this phone number
+    duplicate_customer = db.query(Customer).filter(
+        Customer.phone == customer.phone,
+        Customer.id != customer_id
+    ).first()
+
+    if duplicate_customer:
+        raise HTTPException(status_code=400, detail="Phone number already exists")
+
+    existing_customer.name = customer.name
+    existing_customer.phone = customer.phone
+    existing_customer.address = customer.address
+
+    db.commit()
+    db.refresh(existing_customer)
+
+    return existing_customer
+# Delete Customer API
+@app.delete("/api/customers/{customer_id}")
+def delete_customer(
+    customer_id: int,
+    db: Session = Depends(get_db)
+):
+    existing_customer = db.query(Customer).filter(
+        Customer.id == customer_id
+    ).first()
+
+    if existing_customer is None:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    db.delete(existing_customer)
+    db.commit()
+
+    return {"message": "Customer deleted successfully"}
