@@ -124,3 +124,13 @@ def delete_product(
     return {
         "message": "Product deleted successfully"
     }
+
+# Low Stock Alert API
+@app.get("/api/products/low-stock", response_model=list[ProductResponse])
+def get_low_stock_products(db: Session = Depends(get_db)):
+
+    low_stock_products = db.query(Product).filter(
+        Product.quantity <= 10
+    ).all()
+
+    return low_stock_products
