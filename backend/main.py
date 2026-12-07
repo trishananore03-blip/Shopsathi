@@ -593,3 +593,102 @@ def get_sale_items(
     return db.query(SaleItem).filter(
         SaleItem.sale_id == sale_id
     ).all()
+# =================================================
+#             DASHBOARD SUMMARY API
+# =================================================
+
+@app.get("/api/dashboard/summary")
+def dashboard_summary(db: Session = Depends(get_db)):
+
+    # 1. Calculate total sales
+    sales = db.query(Sale).all()
+    total_sales = sum(sale.total_amount for sale in sales)
+
+    # 2. Count total products
+    total_products = db.query(Product).count()
+
+    # 3. Count total customers
+    total_customers = db.query(Customer).count()
+
+    # 4. Calculate pending Udhaar
+    udhaar_records = db.query(Udhaar).all()
+
+    total_udhaar = 0
+
+    for record in udhaar_records:
+
+        payments = db.query(UdhaarPayment).filter(
+            UdhaarPayment.udhaar_id == record.id
+        ).all()
+
+        total_paid = sum(payment.amount for payment in payments)
+
+        remaining = record.amount - total_paid
+
+        total_udhaar += remaining
+
+    # 5. Count low-stock products
+    low_stock_count = db.query(Product).filter(
+        Product.quantity <= 10
+    ).count()
+
+    return {
+        "total_sales": total_sales,
+        "total_products": total_products,
+        "total_customers": total_customers,
+        "pending_udhaar": total_udhaar,
+        "low_stock_products": low_stock_count
+    }
+# =================================================
+#              RECENT SALES API
+# =================================================
+
+@app.get("/api/dashboard/recent-sales", response_model=list[SaleResponse])
+def dashboard_recent_sales(db: Session = Depends(get_db)):
+
+    recent_sales = (
+        db.query(Sale)
+        .order_by(Sale.created_at.desc())
+        .limit(5)
+        .all()
+    )
+
+    return recent_sales
+# =================================================
+#             DASHBOARD LOW STOCK API
+# =================================================
+
+@app.get("/api/dashboard/low-stock")
+def dashboard_low_stock(db: Session = Depends(get_db)):
+
+    low_stock_products = (
+        db.query(Product)
+        .filter(Product.quantity <= 10)
+        .all()
+    )
+
+    return low_stock_products
+# =================================================
+#                 SALES REPORT API
+# =================================================
+
+@app.get("/api/reports/sales")
+def sales_report(db: Session = Depends(get_db)):
+
+    sales = db.query(Sale).all()
+
+    total_sales = sum(sale.total_amount for sale in sales)
+
+    total_orders = len(sales)
+
+    average_sale = (
+        total_sales / total_orders
+        if total_orders > 0
+        else 0
+    )
+
+    return {
+        "total_sales": total_sales,
+        "total_orders": total_orders,
+        "average_sale": round(average_sale, 2)
+    }
