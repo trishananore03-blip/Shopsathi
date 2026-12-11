@@ -10,4 +10,5 @@ class Product(Base):
     category = Column(String, nullable=True)
     price = Column(Float, nullable=False)
     quantity = Column(Integer, default=0)
+    image_url = Column(String, nullable=True)
 

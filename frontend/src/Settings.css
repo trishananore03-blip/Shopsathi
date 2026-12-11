@@ -1,0 +1,147 @@
+
+.settings-page {
+  padding: 30px;
+  color: #263d32;
+}
+
+.settings-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  color: #315b45;
+}
+
+.settings-eyebrow {
+  color: #a17b3e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.settings-heading h1 {
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+
+.settings-heading p:last-child {
+  color: #7c887f;
+  margin: 0;
+}
+
+.settings-card {
+  background: #fffdf8;
+  border: 1px solid #e8e4d9;
+  border-radius: 16px;
+  padding: 25px;
+  max-width: 650px;
+  margin-bottom: 22px;
+  box-shadow: 0 5px 18px rgba(40, 60, 45, 0.04);
+}
+
+.settings-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #477052;
+  margin-bottom: 20px;
+}
+
+.settings-card-heading h2 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.settings-card-heading p {
+  margin: 0;
+  color: #899188;
+  font-size: 13px;
+}
+
+.settings-current {
+  background: #f3f5ed;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.settings-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-card label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.settings-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dedfd5;
+  border-radius: 9px;
+  background: #fff;
+  color: #263d32;
+  font-size: 14px;
+  outline: none;
+}
+
+.settings-card input:focus {
+  border-color: #668b68;
+  box-shadow: 0 0 0 3px rgba(102, 139, 104, 0.12);
+}
+
+.settings-card button {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #315b45;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-card button:hover {
+  background: #244735;
+}
+
+.settings-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-success,
+.settings-error {
+  max-width: 650px;
+  padding: 13px 16px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.settings-success {
+  background: #eaf5e9;
+  color: #28623b;
+}
+
+.settings-error {
+  background: #fff0ed;
+  color: #a33d30;
+}
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 18px;
+  }
+
+  .settings-card {
+    padding: 18px;
+  }
+}

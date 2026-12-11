@@ -1,0 +1,424 @@
+
+.reports-page {
+  padding: 30px;
+  color: #24382d;
+  font-family: inherit;
+}
+
+.reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.reports-eyebrow {
+  color: #8b9a83;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.reports-header h1 {
+  font-size: 29px;
+  margin: 8px 0;
+  color: #1c3328;
+}
+
+.reports-header p,
+.report-panel-heading p {
+  color: #87928b;
+  font-size: 13px;
+  margin: 0;
+}
+
+.reports-refresh {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 17px;
+  background: #244d39;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.reports-refresh:hover {
+  background: #183b2a;
+  transform: translateY(-2px);
+}
+
+.reports-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.report-stat-card {
+  background: #fff;
+  border: 1px solid #e9eee8;
+  border-radius: 15px;
+  padding: 23px;
+  box-shadow: 0 5px 18px rgba(32, 65, 45, 0.04);
+}
+
+.report-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  margin-bottom: 17px;
+}
+
+.report-icon.revenue {
+  background: #e5f5e9;
+  color: #398653;
+}
+
+.report-icon.orders {
+  background: #eeebff;
+  color: #7467bd;
+}
+
+.report-icon.average {
+  background: #fff0df;
+  color: #d38a35;
+}
+
+.report-stat-card > span {
+  color: #829087;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.report-stat-card h2 {
+  color: #20382c;
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+.report-stat-card small {
+  color: #a0aaa3;
+  font-size: 11px;
+}
+
+.reports-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.report-panel {
+  background: white;
+  border: 1px solid #e9eee8;
+  border-radius: 16px;
+  padding: 23px;
+  box-shadow: 0 5px 18px rgba(32, 65, 45, 0.04);
+  min-width: 0;
+}
+
+.report-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+  color: #62816c;
+}
+
+.report-panel-heading h2 {
+  color: #263c30;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.payment-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.payment-item-top strong {
+  color: #354a3c;
+}
+
+.payment-item-top span {
+  color: #263c30;
+  font-weight: 700;
+}
+
+.payment-track {
+  height: 9px;
+  background: #edf1ec;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 7px;
+}
+
+.payment-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+.payment-item small {
+  color: #99a49b;
+  font-size: 11px;
+}
+
+.recent-sales-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-sale {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.recent-sale:last-child {
+  border-bottom: none;
+}
+
+.recent-sale-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #edf4ed;
+  color: #477354;
+}
+
+.recent-sale-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.recent-sale-info strong {
+  color: #344a3b;
+  font-size: 12px;
+}
+
+.recent-sale-info small {
+  color: #9aa49c;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-sale-amount {
+  color: #2f6844;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.report-empty {
+  text-align: center;
+  padding: 30px 10px;
+  color: #929e95;
+  font-size: 12px;
+}
+
+.reports-error {
+  padding: 12px 15px;
+  background: #fff0ed;
+  color: #b54837;
+  border-radius: 9px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+.reports-loading {
+  padding: 50px;
+  text-align: center;
+  color: #52705b;
+}
+
+@media (max-width: 1000px) {
+  .reports-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 750px) {
+  .reports-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .reports-page {
+    padding: 16px;
+  }
+
+  .reports-header h1 {
+    font-size: 23px;
+  }
+
+  .report-panel {
+    padding: 16px;
+  }
+}
+.daily-chart-panel {
+  margin-bottom: 22px;
+  grid-column: 1 / -1;
+}
+
+.daily-chart {
+  width: 100%;
+  min-height: 280px;
+  margin-top: 10px;
+}
+
+.daily-chart .recharts-cartesian-axis-tick-value {
+  fill: #87928b;
+}
+
+.daily-chart .recharts-tooltip-wrapper {
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .daily-chart {
+    min-height: 240px;
+  }
+}
+
+.best-selling-panel {
+  margin-bottom: 22px;
+}
+
+.best-selling-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.best-selling-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  background: #f8faf7;
+  border: 1px solid #edf1eb;
+  border-radius: 13px;
+  transition: all 0.2s ease;
+}
+
+.best-selling-item:hover {
+  background: #f0f6ef;
+  transform: translateY(-2px);
+}
+
+.best-selling-rank {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #e4efe4;
+  color: #43865b;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.best-selling-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.best-selling-info strong {
+  color: #26382c;
+  font-size: 14px;
+}
+
+.best-selling-info small {
+  color: #87928b;
+  font-size: 12px;
+}
+
+.best-selling-revenue {
+  color: #43865b;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .best-selling-item {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .best-selling-revenue {
+    font-size: 12px;
+  }
+}
+
+.reports-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.date-filter-select {
+  min-width: 140px;
+  padding: 11px 14px;
+  border: 1px solid #dfe7df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #344b39;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.date-filter-select:focus {
+  border-color: #43865b;
+  box-shadow: 0 0 0 3px rgba(67, 134, 91, 0.1);
+}
+
+@media (max-width: 600px) {
+  .reports-header-actions {
+    width: 100%;
+  }
+
+  .date-filter-select,
+  .reports-refresh {
+    flex: 1;
+    justify-content: center;
+  }
+}
