@@ -1,7 +1,9 @@
 
 import os
+import ssl
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 DATABASE_URL = os.getenv(
@@ -9,26 +11,20 @@ DATABASE_URL = os.getenv(
     "sqlite:///./shopsathi.db"
 )
 
-# Neon PostgreSQL URL ke liye psycopg driver use hoga
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace(
-        "postgres://",
-        "postgresql+psycopg://",
-        1
-    )
-elif DATABASE_URL.startswith("postgresql://"):
-    DATABASE_URL = DATABASE_URL.replace(
-        "postgresql://",
-        "postgresql+psycopg://",
-        1
-    )
+connect_args = {}
 
-# SQLite ke liye special connection setting
-connect_args = (
-    {"check_same_thread": False}
-    if DATABASE_URL.startswith("sqlite")
-    else {}
-)
+if DATABASE_URL.startswith(("postgres://", "postgresql://")):
+    url = make_url(DATABASE_URL)
+    url = url.set(drivername="postgresql+pg8000")
+    url = url.difference_update_query(["sslmode", "channel_binding"])
+
+    DATABASE_URL = url
+    connect_args = {
+        "ssl_context": ssl.create_default_context()
+    }
+
+elif DATABASE_URL.startswith("sqlite"):
+    connect_args = {"check_same_thread": False}
 
 engine = create_engine(
     DATABASE_URL,

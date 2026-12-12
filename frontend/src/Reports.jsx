@@ -23,7 +23,7 @@ import {
 
 import "./Reports.css";
 
-const API = "http://127.0.0.1:8000";
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
 
 // Get authentication token
 function getAuthHeaders() {
@@ -71,6 +71,7 @@ export default function Reports() {
       if (!productsRes.ok) {
         throw new Error(`Products API failed: ${productsRes.status}`);
       }
+
 
       const salesData = await salesRes.json();
       const productsData = await productsRes.json();

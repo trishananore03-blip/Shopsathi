@@ -33,3 +33,12 @@ logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
+
+# Local secrets and uploaded files
+neon.txt
+backend/uploads/
+
+migrate_to_neon.py
+check_orphans.py
+
+backend/uploads/

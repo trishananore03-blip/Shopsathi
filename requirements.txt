@@ -5,4 +5,4 @@ pydantic
 PyJWT
 pwdlib[argon2]
 python-multipart
-psycopg[binary]
+pg8000

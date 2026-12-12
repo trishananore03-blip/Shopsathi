@@ -42,3 +42,6 @@ venv/
 *.db-journal
 *.sqlite
 *.sqlite3
+# Local database migration utilities
+migrate_to_neon.py
+check_orphans.py
