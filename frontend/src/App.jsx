@@ -3,8 +3,8 @@ import Login from "./Login";
 import AIInsights from "./AIInsights";
 import Reports from "./Reports";
 import Customers from "./customers";
-import Sales from "./Sales";
-import Products from "./Products";
+import Sales from "./sales";
+import Products from "./products";
 import Udhaar from "./Udhaar";
 import { useState, useEffect, useMemo } from "react";
 import {
