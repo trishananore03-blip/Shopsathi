@@ -14,7 +14,7 @@ import {
   UserRound,
   CheckCircle2,
 } from "lucide-react";
-import "./Customers.css";
+import "./customers.css";
 
 const API_BASE =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";

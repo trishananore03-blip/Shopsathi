@@ -15,8 +15,7 @@ import {
   ShoppingBag,
   Receipt,
 } from "lucide-react";
-import "./Sales.css";
-
+import "./sales.css";
 const API_BASE =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 function getAuthHeaders(extraHeaders = {}) {
